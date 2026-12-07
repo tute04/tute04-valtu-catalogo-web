@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { render } from './views.mjs';
 import { discovery, routes } from './routes.mjs';
 
-const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', ttf: 'font/ttf' };
+const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', ttf: 'font/ttf', woff2: 'font/woff2' };
 const port = Number(process.env.PORT || 4173);
 const staticMode = process.argv[2] === '--static';
 const staticFolder = process.argv[3] ?? 'dist';
@@ -13,7 +13,7 @@ const staticRoot = staticMode ? './' + staticFolder : null;
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    if (/^\/(?:styles\.css|site\.js|fotos\/[\w-]+\.(?:png|jpe?g|webp|avif|mp4)|fonts\/[\w-]+\.ttf)$/.test(path)) {
+    if (/^\/(?:styles\.css|site\.js|fotos\/[\w-]+\.(?:png|jpe?g|webp|avif|mp4)|fonts\/[\w-]+\.(?:ttf|woff2))$/.test(path)) {
       const file = await readFile(new URL((staticRoot ?? './public') + path, import.meta.url));
       const headers = { 'Content-Type': types[path.split('.').pop()] };
       if (path.endsWith('.mp4')) {

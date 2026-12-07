@@ -6,7 +6,10 @@ import { render } from './views.mjs';
 const output = resolve(process.argv[2] ?? 'vista-previa');
 const read = path => readFile(new URL('./public/' + path, import.meta.url));
 const font = (await read('fonts/Michroma-Regular.ttf')).toString('base64');
-const css = (await read('styles.css')).toString().replace('/fonts/Michroma-Regular.ttf','data:font/ttf;base64,' + font);
+const inter = (await read('fonts/Inter-Latin.woff2')).toString('base64');
+const css = (await read('styles.css')).toString()
+  .replace('/fonts/Michroma-Regular.ttf', 'data:font/ttf;base64,' + font)
+  .replace('/fonts/Inter-Latin.woff2', 'data:font/woff2;base64,' + inter);
 const js = (await read('site.js')).toString();
 const images = new Map();
 const names = new Map([...routes.keys()].map(path => [path, path === '/' ? 'Portada.html' : path.slice(1).replaceAll('/','-') + '.html']));

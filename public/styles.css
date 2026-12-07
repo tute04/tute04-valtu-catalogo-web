@@ -642,3 +642,39 @@ a.button .link-arrow{margin-left:auto}
 .product-route .focused-product .crumb,.product-route .focused-title h1+p,
 .product-route .focused-details p:not(.eyebrow),.product-route .focused-details h3{color:#423830}
 .product-route .piece-details figcaption{color:#eeeae3}
+
+@font-face{
+ font-family:Inter;src:url("/fonts/Inter-Latin.woff2") format("woff2");
+ font-style:normal;font-weight:400 800;font-display:swap
+}
+.valtu-route{font-family:Inter,Arial,Helvetica,sans-serif}
+.edition-copy h1>span{display:block}
+.product-route .focused-buy .product-description{color:#423830;font-size:clamp(16px,1.35vw,19px);max-width:43ch;margin:0 0 15px}
+.focused-buy .set-includes,.product-specs{margin:17px 0 0;padding-top:13px;border-top:1px solid var(--valtu-line)}
+.product-specs div{display:flex;justify-content:space-between;gap:10px;padding-block:3px;font-size:13px}
+.product-specs dt{font-weight:650}
+.product-specs dd{margin:0}
+.focused-gallery .state-buttons button{
+ display:flex;align-items:center;gap:6px;min-height:46px;padding:3px 7px;
+ transition:border-color 160ms ease,background-color 160ms ease
+}
+.focused-gallery .state-buttons img{width:42px;height:34px;object-fit:cover}
+.focused-gallery .state-buttons button span{color:inherit}
+.focused-gallery .state-buttons button:focus-visible{outline:2px solid #fff5eb;outline-offset:2px}
+.product-route #contenido a:focus-visible,
+.product-route #contenido .order-alternatives button:focus-visible,
+.catalog #contenido a:focus-visible{outline-color:#953912}
+.valtu-route .button{transition:background-color 160ms ease,border-color 160ms ease}
+@media(hover:hover){.focused-gallery .state-buttons button[aria-pressed=false]:hover{border-color:#ff925f;background:#3f3027}}
+@media(min-width:1050px){
+ .edition-copy{padding-inline:clamp(36px,3.7vw,62px)}
+ .edition-copy h1{font-size:clamp(32px,3.55vw,58px);line-height:1.18;letter-spacing:-.058em}
+ .edition-copy h1>span{white-space:nowrap}
+}
+@media(max-width:720px){
+ .product-route .focused-deck,.product-route .focused-deck:has(.individual-stage){grid-template-areas:"title" "photo" "buy"}
+ .product-route .focused-deck .focused-stage{aspect-ratio:1.42}
+ .focused-gallery.state-view figcaption{flex-wrap:wrap;gap:8px}
+ .focused-gallery .state-buttons button{padding-inline:5px}
+ .focused-gallery .state-buttons img{width:34px}
+}

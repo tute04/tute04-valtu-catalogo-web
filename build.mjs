@@ -21,7 +21,7 @@ for (const path of ['/robots.txt', '/sitemap.xml']) {
   if (resource) pages.set(path.slice(1), resource[1]);
 }
 
-const assets = new Set(['styles.css', 'site.js', 'fonts/Michroma-Regular.ttf']);
+const assets = new Set(['styles.css', 'site.js', 'fonts/Michroma-Regular.ttf', 'fonts/Inter-Latin.woff2']);
 for (const html of pages.values()) {
   for (const match of html.matchAll(/(?:src|poster)="\/(fotos\/[\w-]+\.(?:png|jpe?g|webp|avif|mp4))"/g)) {
     assets.add(match[1]);
@@ -41,6 +41,9 @@ for (const [path, bytes] of [...pages, ...inputs]) {
   await writeFile(destination, bytes);
 }
 await mkdir(resolve(output, 'licenses'));
-await copyFile(resolve(project, 'Referencias-identidad/OFL-Michroma.txt'), resolve(output, 'licenses/OFL-Michroma.txt'));
+for (const font of ['Michroma', 'Inter']) {
+  const license = 'OFL-' + font + '.txt';
+  await copyFile(resolve(project, 'Referencias-identidad', license), resolve(output, 'licenses', license));
+}
 console.log(`${outputName}/ · ${pages.size} páginas y ${assets.size} recursos`);
 if (!configured) console.log('Build de revisión local. Configurá PUBLIC_SITE_URL antes de generar el paquete para publicar.');

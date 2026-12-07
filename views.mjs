@@ -21,10 +21,10 @@ function header(page){
  <details class="mobile-nav"><summary>Menú ${menuIcon}</summary><nav class="routes" aria-label="Navegación principal">${nav}</nav></details></div></header>`;
 }
 
-function stateButtons(name, closed = false) {
-  return `<div class="state-buttons" role="group" aria-label="Estado de ${escape(name)}" hidden>
-    <button type="button" data-state="closed" aria-pressed="${closed}">Cerrado</button>
-    <button type="button" data-state="open" aria-pressed="${!closed}">Abierto</button>
+function stateButtons(name, closed, open) {
+  return `<div class="state-buttons" role="group" aria-label="Vistas de ${escape(name)}" hidden>
+    <button type="button" data-state="closed" aria-pressed="true"><img src="${escape(closed)}" alt="" width="46" height="34" loading="lazy"><span>Cerrado</span></button>
+    <button type="button" data-state="open" aria-pressed="false"><img src="${escape(open)}" alt="" width="46" height="34" loading="lazy"><span>Abierto</span></button>
   </div>`;
 }
 
@@ -40,7 +40,7 @@ function pieceDetails(piece, index, collection) {
         ${photo(piece.closed ?? piece.photo, 'data-state-image="closed" loading="lazy"')}
         ${piece.closed ? photo(piece.photo, 'data-state-image="open" loading="lazy" aria-hidden="true"') : ''}
       </div>
-      <figcaption><span>Render de referencia</span>${piece.closed ? stateButtons(piece.name, true) : ''}</figcaption>
+      <figcaption><span>Render de referencia</span>${piece.closed ? stateButtons(piece.name, piece.closed.src, piece.photo.src) : ''}</figcaption>
     </figure>
     ${price || whatsapp ? `<div class="piece-order">
       ${price ? `<p class="piece-price">${escape(price)}</p>` : ''}
@@ -56,7 +56,7 @@ function homePage() {
     <div class="shell edition-grid">
       <div class="edition-copy">
         <p class="edition-kicker"><span></span>Estudio de diseño y fabricación · Córdoba</p>
-        <h1>De una idea<br> a algo <em>real.</em></h1>
+        <h1><span>De una idea</span> <span>a algo <em>real.</em></span></h1>
         <p>Somos dos hermanos. Diseñamos objetos propios y desarrollamos proyectos a pedido mediante impresión 3D.</p>
         <div class="edition-actions"><a class="button edition-cta" href="/catalogo">Ver catálogo ${arrow}</a><a class="process-link" href="#registro">Ver el proceso ${arrow}</a></div>
       </div>
@@ -127,8 +127,11 @@ function productPage(item){
  return `<div class="shell focused-product" data-product="${escape(item.slug)}">
  <nav class="crumb" aria-label="Ruta de navegación"><a href="/catalogo">Catálogo</a><span aria-hidden="true">/</span><span aria-current="page">${escape(item.name)}</span></nav>
  <section class="focused-deck" aria-labelledby="item-name">
-  <div class="focused-title"><p class="eyebrow accent">Colección · ${item.pieces.length} piezas</p><h1 id="item-name">${escape(item.name)}</h1><p>${escape(item.headline.join(' '))}</p></div>
-  <div class="focused-buy"><div class="set-includes"><h2>El set incluye</h2><ul>${item.pieces.map(piece=>`<li>${escape(piece.name)}</li>`).join('')}</ul></div>
+  <div class="focused-title"><p class="eyebrow accent">Colección · ${item.pieces.length} piezas</p><h1 id="item-name">${escape(item.name)}</h1></div>
+  <figure class="focused-gallery state-view" data-view="closed" aria-label="Vistas del set">
+    <div class="state-images focused-stage"><img src="${escape(item.campaign?.closed??item.cover.src)}" alt="Las piezas del set cerradas" data-state-image="closed" fetchpriority="high">${item.campaign?.open?`<img src="${escape(item.campaign.open)}" alt="Las piezas del set con los compartimentos abiertos" data-state-image="open" aria-hidden="true">`:''}</div>
+    <figcaption><span>Renders de referencia</span>${item.campaign?.open?stateButtons(item.name,item.campaign.closed??item.cover.src,item.campaign.open):''}</figcaption></figure>
+  <div class="focused-buy"><p class="product-description">${escape(item.headline.join(' '))}</p>
     ${price || item.availability || item.delivery ? `<dl class="order-facts">
       ${price ? `<div><dt>Precio final</dt><dd class="buy-price">${escape(price)}</dd></div>` : ''}
       ${item.availability ? `<div><dt>Disponibilidad</dt><dd>${escape(item.availability)}</dd></div>` : ''}
@@ -139,10 +142,8 @@ function productPage(item){
     <div class="order-alternatives">${whatsapp ? `<a href="${workshop.dm}" target="_blank" rel="noopener" id="open-dm">Instagram ${arrow}</a>` : ''}<button type="button" class="copy-link" id="copy-message" hidden>Copiar mensaje</button></div>
     <p id="copy-status" role="status"></p>
     <textarea id="inquiry-message" aria-label="Mensaje de consulta" rows="3" readonly hidden>${escape(item.message)}</textarea>
+    <div class="set-includes"><h2>El set incluye</h2><ul>${item.pieces.map(piece=>`<li>${escape(piece.name)}</li>`).join('')}</ul></div>
   </div>
-  <figure class="focused-gallery state-view" data-view="closed" aria-label="Vistas del set">
-    <div class="state-images focused-stage"><img src="${escape(item.campaign?.closed??item.cover.src)}" alt="Las piezas del set cerradas" data-state-image="closed" fetchpriority="high">${item.campaign?.open?`<img src="${escape(item.campaign.open)}" alt="Las piezas del set con los compartimentos abiertos" data-state-image="open" aria-hidden="true">`:''}</div>
-    <figcaption><span>Renders de referencia</span>${item.campaign?.open?stateButtons(item.name,true):''}</figcaption></figure>
  </section>
  <section class="focused-details" aria-labelledby="included-title"><div><p class="eyebrow accent">Dentro del set</p><h2 id="included-title">${item.pieces.length===3?'Tres piezas, tres usos':'Qué incluye'}</h2></div><div>
  ${item.pieces.map((piece, index) => pieceDetails(piece, index, item)).join('')}</div></section>
@@ -155,17 +156,16 @@ function individualPage({ collection, piece }) {
   return `<div class="shell focused-product" data-product="${escape(collection.slug + '/' + piece.slug)}">
     <nav class="crumb" aria-label="Ruta de navegación"><a href="/catalogo">Catálogo</a><span aria-hidden="true">/</span><a href="${url(collection)}">${escape(collection.name)}</a><span aria-hidden="true">/</span><span aria-current="page">${escape(piece.name)}</span></nav>
     <section class="focused-deck" aria-labelledby="item-name">
-      <div class="focused-title"><p class="eyebrow accent">${escape(collection.name)}</p><h1 id="item-name">${escape(piece.name)}</h1><p>${escape(piece.description)}</p></div>
+      <div class="focused-title"><p class="eyebrow accent">${escape(collection.name)}</p><h1 id="item-name">${escape(piece.name)}</h1></div>
       <figure class="focused-gallery state-view" data-view="closed" aria-label="Vistas de ${escape(piece.name)}">
         <div class="state-images focused-stage individual-stage">
           ${photo(piece.closed ?? piece.photo, 'data-state-image="closed" fetchpriority="high"')}
           ${piece.closed ? photo(piece.photo, 'data-state-image="open" aria-hidden="true"') : ''}
-        </div><figcaption><span>Renders de referencia</span>${piece.closed ? stateButtons(piece.name, true) : ''}</figcaption>
+        </div><figcaption><span>Renders de referencia</span>${piece.closed ? stateButtons(piece.name, piece.closed.src, piece.photo.src) : ''}</figcaption>
       </figure>
       <div class="focused-buy">
+        <p class="product-description">${escape(piece.description)}</p>
         <dl class="order-facts">
-          <div><dt>Características</dt><dd>Impresión 3D · ${escape(piece.action)}</dd></div>
-          ${piece.dimensions ? `<div><dt>Dimensiones</dt><dd>${escape(piece.dimensions)}</dd></div>` : ''}
           ${Number.isFinite(piece.priceARS) ? `<div><dt>Precio final</dt><dd class="buy-price">${escape(priceLabel(piece.priceARS))}</dd></div>` : ''}
           ${piece.availability ? `<div><dt>Disponibilidad</dt><dd>${escape(piece.availability)}</dd></div>` : ''}
         </dl>
@@ -173,6 +173,9 @@ function individualPage({ collection, piece }) {
         <p id="order-note">${escape(collection.orderNote ?? 'Consultá disponibilidad y entrega.')}</p>
         <div class="order-alternatives">${whatsapp ? `<a id="open-dm" href="${workshop.dm}" target="_blank" rel="noopener">Instagram ${arrow}</a>` : ''}<button type="button" id="copy-message" hidden>Copiar mensaje</button></div>
         <p id="copy-status" role="status"></p><textarea id="inquiry-message" aria-label="Mensaje de consulta" rows="3" readonly hidden>${escape(message)}</textarea>
+        <dl class="product-specs"><div><dt>Fabricación</dt><dd>Impresión 3D</dd></div>
+          ${piece.dimensions ? `<div><dt>Dimensiones</dt><dd>${escape(piece.dimensions)}</dd></div>` : ''}
+        </dl>
       </div>
 
     </section>
