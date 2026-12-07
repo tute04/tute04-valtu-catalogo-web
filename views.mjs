@@ -55,14 +55,15 @@ function homePage() {
   return `<section class="edition">
     <div class="shell edition-grid">
       <div class="edition-copy">
-        <p class="edition-kicker"><span></span>Taller de diseño e impresión 3D · Córdoba</p>
+        <p class="edition-kicker"><span></span>Estudio de diseño y fabricación · Córdoba</p>
         <h1>De una idea<br> a algo <em>real.</em></h1>
-        <p>Somos dos hermanos. En Córdoba diseñamos e imprimimos objetos propios y piezas a pedido.</p>
-        <a class="button edition-cta" href="/catalogo">Ver catálogo ${arrow}</a>
+        <p>Somos dos hermanos. Diseñamos objetos propios y desarrollamos proyectos a pedido mediante impresión 3D.</p>
+        <div class="edition-actions"><a class="button edition-cta" href="/catalogo">Ver catálogo ${arrow}</a><a class="process-link" href="#registro">Ver el proceso ${arrow}</a></div>
       </div>
-      <figure class="edition-visual process-visual">
-      <video controls muted playsinline preload="none" poster="${workshop.processPoster}" aria-label="Impresión de la base del gorrito en el taller Valtu"><source src="${workshop.processVideo}" type="video/mp4"></video>
-      <figcaption>Registro del taller · Impresión de la base del gorrito</figcaption></figure>
+      <figure class="edition-visual">
+        <img src="${workshopRender}" alt="Visualización del cabezal de impresión sobre una base estriada" width="1448" height="1086" fetchpriority="high">
+        <figcaption>Proceso de impresión · Render de referencia</figcaption>
+      </figure>
     </div>
   </section>
   <section class="edition-release" aria-labelledby="lanzamiento">
@@ -75,14 +76,19 @@ function homePage() {
   ${productIndex('Piezas destacadas', products.slice(0, 3), 'destacadas')}
   <section class="studio-portfolio" aria-labelledby="portfolio">
     <div class="shell project-layout">
-      <figure class="project-photo">${photo(feature.pieces[0].usage ?? feature.cover, 'loading="lazy"')}<figcaption>Valtu Navidad · ${feature.pieces[0].usage ? 'Foto del producto' : 'Render de referencia'}</figcaption></figure>
+      <figure class="project-photo">${photo(feature.cover, 'loading="lazy"')}<figcaption>Valtu Navidad abierto · Render de referencia</figcaption></figure>
       <div><p class="eyebrow accent">Trabajos del estudio</p><h2 id="portfolio">El envase también es el objeto.</h2>
       <p>En Valtu Navidad, la forma resuelve dos usos. El gorrito queda como alhajero, el arbolito esconde una base roscada y la esfera se cierra para volver a colgarse.</p>
       <a class="route-link" href="${url(feature)}">Ver el proyecto ${arrow}</a></div>
     </div>
   </section>
-  <section class="shell process-home" aria-labelledby="proceso"><div><p class="eyebrow accent">El taller</p><h2 id="proceso">Diseño, prueba e impresión.</h2></div>
-  <div><p>Diseñamos, probamos el encastre y fabricamos capa por capa en Córdoba.</p><a class="route-link" href="/taller">Conocé el proceso ${arrow}</a></div></section>
+  <section class="shell process-home" id="registro" aria-labelledby="proceso">
+    <div><p class="eyebrow accent">El taller</p><h2 id="proceso">Diseño, prueba e impresión.</h2>
+    <p>Diseñamos, probamos el encastre y fabricamos capa por capa en Córdoba.</p><a class="route-link" href="/taller">Conocé el taller ${arrow}</a></div>
+    <figure class="process-visual">
+      <video controls muted playsinline preload="none" poster="/fotos/proceso-poster-editorial.jpg" aria-label="Video del taller: el cabezal recorre el borde de la base del gorrito"><source src="${workshop.processVideo}" type="video/mp4"></video>
+      <figcaption>Registro real del taller · El cabezal imprime el borde de la base del gorrito.</figcaption>
+    </figure></section>
   ${contactSection('h2')}`;
 }
 
@@ -170,7 +176,7 @@ function individualPage({ collection, piece }) {
       </div>
 
     </section>
-  ${piece.usage ? `<section class="piece-usage" aria-labelledby="usage-title"><figure>${photo(piece.usage, 'loading="lazy"')}<figcaption>Foto del producto</figcaption></figure><div><h2 id="usage-title">En uso</h2><p>${escape(piece.usage.caption)}</p></div></section>` : ''}
+  ${piece.usage ? `<section class="piece-usage" aria-labelledby="usage-title"><figure>${photo(piece.photo, 'loading="lazy"')}<figcaption>Render de referencia · Pieza abierta</figcaption></figure><div><h2 id="usage-title">En uso</h2><p>${escape(piece.usage.caption)}</p></div></section>` : ''}
   </div>`;
 }
 
@@ -201,7 +207,7 @@ export function render(page, item, path) {
   const image = item?.piece?.closed ?? item?.piece?.photo ?? item?.shareImage ?? { src: workshopRender, alt: 'Visualización del proceso de impresión 3D de Valtu' };
   return `<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="${escape(description)}"><title>${escape(title)}</title>${metadata(page === '404' ? null : path, image, title, description)}${page === '404' || process.env.VERCEL_ENV === 'preview' ? '<meta name="robots" content="noindex">': ''}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2091%2095%22%20%3E%3Cpath%20fill%3D%22%23ff681d%22%20d%3D%22M5%2014%2015%208l30%2016L86%205v14L45%2040z%22%2F%3E%3Cpath%20fill%3D%22%23f3f0eb%22%20d%3D%22M5%2022l37%2021v47l-14-8V51L5%2038z%22%2F%3E%3Cpath%20fill%3D%22%23e24f21%22%20d%3D%22M48%2045l15-9v34l-15%2012z%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="/styles.css"><script defer src="/site.js"></script></head>
-  <body class="valtu-route ${page === 'catalog' ? 'home catalog' : page === 'home' ? 'landing' : 'inner'}"><a class="skip" href="#contenido">Saltar al contenido</a>${header(page)}
+  <body class="valtu-route ${page === 'catalog' ? 'home catalog' : page === 'home' ? 'landing' : 'inner'}${page === 'product' || page === 'piece' ? ' product-route' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a>${header(page)}
   <main id="contenido" tabindex="-1">${page === 'home' ? homePage() : page === 'catalog' ? catalogPage() : page === 'workshop' ? workshopSection() : page === 'contact' ? contactSection('h1') : page === 'piece' ? individualPage(item) : item ? productPage(item) : '<section class="section shell"><h1>Página no encontrada</h1><a href="/catalogo">Volver al catálogo</a></section>'}</main>
   <footer><div class="shell footer-inner"><a class="brand" href="/" aria-label="Valtu 3D, inicio">${brand}</a><span>Diseño e impresión 3D · Córdoba, Argentina</span><nav aria-label="Navegación al pie"><a href="/catalogo">Catálogo</a><a href="/taller">El taller</a><a href="/contacto">Contacto</a><a href="${workshop.instagram}">Instagram ${arrow}</a></nav></div></footer></body></html>`;
 }
