@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { render } from './views.mjs';
 import { discovery, routes } from './routes.mjs';
 
-const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', ttf: 'font/ttf' };
+const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', mp4: 'video/mp4', ttf: 'font/ttf' };
 const port = Number(process.env.PORT || 4173);
 const staticMode = process.argv[2] === '--static';
 const staticFolder = process.argv[3] ?? 'dist';
@@ -13,9 +13,26 @@ const staticRoot = staticMode ? './' + staticFolder : null;
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    if (/^\/(?:styles\.css|site\.js|fotos\/[\w-]+\.(?:png|jpe?g|webp|avif)|fonts\/[\w-]+\.ttf)$/.test(path)) {
+    if (/^\/(?:styles\.css|site\.js|fotos\/[\w-]+\.(?:png|jpe?g|webp|avif|mp4)|fonts\/[\w-]+\.ttf)$/.test(path)) {
       const file = await readFile(new URL((staticRoot ?? './public') + path, import.meta.url));
-      res.writeHead(200, { 'Content-Type': types[path.split('.').pop()] });
+      const headers = { 'Content-Type': types[path.split('.').pop()] };
+      if (path.endsWith('.mp4')) {
+        headers['Accept-Ranges'] = 'bytes';
+        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+        if (range && (range[1] || range[2])) {
+          const start = range[1] ? Number(range[1]) : Math.max(0, file.length - Number(range[2]));
+          const end = range[1] && range[2] ? Math.min(Number(range[2]), file.length - 1) : file.length - 1;
+          if (start > end) {
+            res.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + file.length });
+            res.end();
+            return;
+          }
+          res.writeHead(206, { ...headers, 'Content-Range': 'bytes ' + start + '-' + end + '/' + file.length, 'Content-Length': end - start + 1 });
+          res.end(file.subarray(start, end + 1));
+          return;
+        }
+      }
+      res.writeHead(200, { ...headers, 'Content-Length': file.length });
       res.end(file);
       return;
     }

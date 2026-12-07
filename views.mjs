@@ -7,14 +7,18 @@ const ars = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 const priceLabel = value => Number.isFinite(value) ? 'ARS ' + ars.format(value) : '';
 const whatsappUrl = message => workshop.whatsapp && 'https://wa.me/' + workshop.whatsapp + '?text=' + encodeURIComponent(message);
 const workshopRender = '/fotos/valtu-taller-render.jpg';
-const arrow = '<span aria-hidden="true">↗</span>';
+const arrow = '<svg class="link-arrow" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>';
+const menuIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h14M3 13h14"/></svg>';
 const contactUrl = whatsappUrl('¡Hola, Valtu 3D! Quiero consultar por un proyecto personalizado.');
 const pieceMessage = (piece, collection) => '¡Hola, Valtu 3D! Me interesa ' + (piece.orderName ?? piece.name) + ' de ' + collection.name + ' por separado. ¿Hay disponibilidad? ¿Cómo coordinamos la entrega? Gracias.';
 const brand = "<svg aria-hidden=\"true\" focusable=\"false\" class=\"brand-lockup\" width=\"274\" height=\"35\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 274 35\" ><g transform=\"translate(0 1) scale(.365)\"><path fill=\"#ff681d\" d=\"M5 14 15 8l30 16L86 5v14L45 40z\"/><path fill=\"#f3f0eb\" d=\"M5 22l37 21v47l-14-8V51L5 38z\"/><path fill=\"#e24f21\" d=\"M48 45l15-9v34l-15 12z\"/></g><g transform=\"translate(42 6)\"><g fill=\"var(--logo-white,#f3f0eb)\"><path d=\"M0 1h5l11 17L27 1h5L18 23h-4z\"/><path fill-rule=\"evenodd\" d=\"M32 23 47 1h4l15 22h-5l-4-6H41l-4 6zm11.5-10h11L49 5z\"/><path d=\"M71 1h4.5v18H92v4H71zM92 1h28v4h-11.75v18h-4.5V5H92zM125 1h4.4v14q0 4 4 4h11q4 0 4-4V1h4.4v14q0 8-8 8h-11q-8.8 0-8.8-8z\"/></g><g fill=\"#ff681d\"><path d=\"M165 1h23q5 0 5 5v2q0 3-3.4 3.9 3.4 1 3.4 4.4V18q0 5-5 5h-23v-4h21q2 0 2-2.2 0-2.8-2-2.8h-16v-4h16q2 0 2-2.4 0-2.6-2-2.6h-21z\"/><path fill-rule=\"evenodd\" d=\"M200 1h18q12 0 12 9v4q0 9-12 9h-18zm4.5 4v14H218q7.5 0 7.5-5v-4q0-5-7.5-5z\"/></g></g></svg>";
 
 function header(page){
  const links=[['/','Inicio','home'],['/catalogo','Catálogo','catalog'],['/taller','El taller','workshop'],['/contacto','Contacto','contact']];
- return `<header class="header"><div class="shell header-inner"><a class="brand" href="/" aria-label="Valtu 3D, inicio">${brand}</a><nav class="routes" aria-label="Navegación principal">${links.map(([href,label,key])=>`<a href="${href}"${page===key?' aria-current="page"':(page==='product'||page==='piece')&&key==='catalog'?' aria-current="location"':''}>${label}</a>`).join('')}</nav></div></header>`;
+ const nav = links.map(([href,label,key])=>`<a href="${href}"${page===key?' aria-current="page"':(page==='product'||page==='piece')&&key==='catalog'?' aria-current="location"':''}>${label}</a>`).join('');
+ return `<header class="header"><div class="shell header-inner"><a class="brand" href="/" aria-label="Valtu 3D, inicio">${brand}</a>
+ <nav class="routes desktop-routes" aria-label="Navegación principal">${nav}</nav>
+ <details class="mobile-nav"><summary>Menú ${menuIcon}</summary><nav class="routes" aria-label="Navegación principal">${nav}</nav></details></div></header>`;
 }
 
 function stateButtons(name, closed = false) {
@@ -56,7 +60,9 @@ function homePage() {
         <p>Somos dos hermanos. En Córdoba diseñamos e imprimimos objetos propios y piezas a pedido.</p>
         <a class="button edition-cta" href="/catalogo">Ver catálogo ${arrow}</a>
       </div>
-      <figure class="edition-visual"><img src="${workshopRender}" alt="Visualización del cabezal de impresión sobre una base blanca estriada" fetchpriority="high"><figcaption>Proceso de impresión · Visualización 3D</figcaption></figure>
+      <figure class="edition-visual process-visual">
+      <video controls muted playsinline preload="none" poster="${workshop.processPoster}" aria-label="Impresión de la base del gorrito en el taller Valtu"><source src="${workshop.processVideo}" type="video/mp4"></video>
+      <figcaption>Registro del taller · Impresión de la base del gorrito</figcaption></figure>
     </div>
   </section>
   <section class="edition-release" aria-labelledby="lanzamiento">
@@ -69,7 +75,7 @@ function homePage() {
   ${productIndex('Piezas destacadas', products.slice(0, 3), 'destacadas')}
   <section class="studio-portfolio" aria-labelledby="portfolio">
     <div class="shell project-layout">
-      <figure>${photo(feature.cover, 'loading="lazy"')}<figcaption>Valtu Navidad · Render de referencia</figcaption></figure>
+      <figure class="project-photo">${photo(feature.pieces[0].usage ?? feature.cover, 'loading="lazy"')}<figcaption>Valtu Navidad · ${feature.pieces[0].usage ? 'Foto del producto' : 'Render de referencia'}</figcaption></figure>
       <div><p class="eyebrow accent">Trabajos del estudio</p><h2 id="portfolio">El envase también es el objeto.</h2>
       <p>En Valtu Navidad, la forma resuelve dos usos. El gorrito queda como alhajero, el arbolito esconde una base roscada y la esfera se cierra para volver a colgarse.</p>
       <a class="route-link" href="${url(feature)}">Ver el proyecto ${arrow}</a></div>
@@ -92,7 +98,7 @@ function productIndex(title, entries, id) {
   return `<section class="shell retail-index" aria-labelledby="${id}"><h2 id="${id}">${title}</h2>
     <ul>${entries.map(({ collection, piece }) => `<li><a href="${piecePath(collection,piece)}">
       <figure>${photo({ ...(piece.closed ?? piece.photo), alt: '' }, 'loading="lazy"')}<figcaption>Render de referencia</figcaption></figure>
-      <div><h3>${escape(piece.name)}</h3><span>${escape(priceLabel(piece.priceARS))}</span></div>
+      <div><h3>${escape(piece.name)}</h3><span class="tile-price">${escape(priceLabel(piece.priceARS))}</span><span class="tile-arrow">${arrow}</span></div>
     </a></li>`).join('')}</ul></section>`;
 }
 
@@ -103,7 +109,7 @@ function workshopSection(){
 
 function catalogPage(){
  return `<section class="shell route-catalog"><div class="route-title"><h1>Catálogo</h1></div>
- <ul class="route-index">${collections.map((item,index)=>`<li><a class="collection-link" href="${url(item)}"><figure>${photo({ ...(item.editorial ?? item.cover), alt: '' }, index===0 ? 'fetchpriority="high"' : 'loading="lazy"')}<figcaption>Render de referencia</figcaption></figure><div><p class="eyebrow accent">Set de ${item.pieces.length} piezas</p><h2>${escape(item.name)}</h2><span class="route-link">Ver el set ${arrow}</span></div></a></li>`).join('')}</ul></section>
+ <ul class="route-index">${collections.map((item,index)=>`<li><a class="collection-link" href="${url(item)}"><figure>${photo({ ...(item.editorial ?? item.cover), alt: '' }, index===0 ? 'fetchpriority="high"' : 'loading="lazy"')}<figcaption>Render de referencia</figcaption></figure><div><p class="eyebrow accent">Set de ${item.pieces.length} piezas</p><h2>${escape(item.name)}</h2>${Number.isFinite(item.priceARS) ? `<p class="index-set-price">${escape(priceLabel(item.priceARS))}</p>` : ''}<span class="route-link">Ver el set ${arrow}</span></div></a></li>`).join('')}</ul></section>
  ${productIndex('Piezas individuales', products, 'individuales')}`;
 }
 
@@ -164,6 +170,7 @@ function individualPage({ collection, piece }) {
       </div>
 
     </section>
+  ${piece.usage ? `<section class="piece-usage" aria-labelledby="usage-title"><figure>${photo(piece.usage, 'loading="lazy"')}<figcaption>Foto del producto</figcaption></figure><div><h2 id="usage-title">En uso</h2><p>${escape(piece.usage.caption)}</p></div></section>` : ''}
   </div>`;
 }
 

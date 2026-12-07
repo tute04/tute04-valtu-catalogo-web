@@ -23,7 +23,7 @@ for (const path of ['/robots.txt', '/sitemap.xml']) {
 
 const assets = new Set(['styles.css', 'site.js', 'fonts/Michroma-Regular.ttf']);
 for (const html of pages.values()) {
-  for (const match of html.matchAll(/src="\/(fotos\/[\w-]+\.(?:png|jpe?g|webp|avif))"/g)) {
+  for (const match of html.matchAll(/(?:src|poster)="\/(fotos\/[\w-]+\.(?:png|jpe?g|webp|avif|mp4))"/g)) {
     assets.add(match[1]);
   }
 }
