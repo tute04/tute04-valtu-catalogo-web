@@ -7,7 +7,7 @@
   "trailingSlash": false,
   "git": {
     "deploymentEnabled": {
-      "showroom-editorial": false
+      "showroom-editorial": true
     }
   }
 }
