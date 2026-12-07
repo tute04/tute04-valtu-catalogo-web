@@ -1,0 +1,10 @@
+{
+  "name": "valtu-catalogo-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "preview:production": "node server.mjs --static"
+  }
+}

@@ -1,0 +1,7 @@
+dist/
+dist-*/
+.vercel/
+.env
+.env.*
+node_modules/
+*.zip

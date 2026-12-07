@@ -1,0 +1,60 @@
+const photo = (name, label, alt) => ({ src: '/fotos/' + name + '.jpg', label, alt });
+
+export const workshop = {
+  instagram: 'https://www.instagram.com/valtu3d/',
+  dm: 'https://ig.me/m/valtu3d',
+  whatsapp: '5493515446715',
+  keychains: [],
+};
+
+const open = photo('navidad-referencia-abierto', 'Set abierto', 'Gorrito, arbolito y esfera con sus compartimentos abiertos');
+const closed = photo('navidad-referencia-cerrado', 'Set cerrado', 'Gorrito, arbolito y esfera cerrados');
+
+export const collections = [{
+  slug: 'valtu-navidad',
+  name: 'Valtu Navidad',
+  collectionLabel: 'Colección Navidad',
+  headline: ['El packaging', 'es parte', 'del regalo.'],
+  intro: 'Tres piezas impresas en 3D para guardar una sorpresa y seguir usando después de abrirla.',
+  priceARS: 34900,
+  availability: null,
+  delivery: null,
+  orderNote: 'Disponibilidad y entrega: coordinamos por WhatsApp.',
+  message: '¡Hola, Valtu 3D! Me interesa el set de 3 piezas de Valtu Navidad. ¿Hay disponibilidad? ¿Cómo coordinamos la entrega? Gracias.',
+  campaign: { open: open.src, closed: closed.src },
+  cover: open,
+  shareImage: closed,
+  gallery: [closed],
+  pieces: [
+    {
+      name: 'Gorrito',
+      orderName: 'el gorrito',
+      priceARS: 16900,
+      action: 'Levantá la tapa',
+      description: 'La base del gorrito queda como alhajero para tener a mano anillos y otros accesorios.',
+      dimensions: null,
+      photo: photo('gorrito-referencia-abierto', 'Gorrito abierto', 'Tapa roja estriada inclinada detrás del alhajero blanco'),
+      closed: photo('gorrito-referencia-cerrado', 'Gorrito cerrado', 'Tapa roja con pompón blanco asentada sobre el alhajero blanco'),
+    },
+    {
+      name: 'Arbolito',
+      orderName: 'el arbolito',
+      priceARS: 12900,
+      action: 'Giralo desde la base',
+      description: 'Desenroscá la base para descubrir el compartimento. Volvé a cerrarlo para usarlo como adorno.',
+      dimensions: null,
+      photo: photo('arbolito-referencia-abierto', 'Arbolito abierto', 'Arbolito verde con estrella blanca y base blanca separada'),
+      closed: photo('arbolito-referencia-cerrado', 'Arbolito cerrado', 'Arbolito verde con estrella blanca apoyado sobre su base blanca'),
+    },
+    {
+      name: 'Esfera',
+      orderName: 'la esfera',
+      priceARS: 9800,
+      action: 'Desenroscala y colgala',
+      description: 'Las dos mitades se separan para guardar una sorpresa. Volvé a enroscarlas y colgá la esfera del ojal.',
+      dimensions: null,
+      photo: photo('esfera-referencia-abierta', 'Esfera abierta', 'Tapa roja roscada con ojal blanco junto a la mitad inferior con cinturón y hebilla'),
+      closed: photo('esfera-referencia-cerrada', 'Esfera cerrada', 'Esfera roja cerrada con cinturón negro, hebilla blanca y ojal blanco integrado'),
+    },
+  ],
+}];
