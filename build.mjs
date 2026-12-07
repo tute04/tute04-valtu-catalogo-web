@@ -3,33 +3,22 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collections } from './catalogo.mjs';
 import { render } from './views.mjs';
+import { discovery, publicOrigin, routes } from './routes.mjs';
 
 const project = fileURLToPath(new URL('.', import.meta.url));
 const outputName = process.argv[2] ?? 'dist';
 if (!/^dist(?:-[a-z0-9-]+)?$/.test(outputName)) throw Error('Usá un nombre de salida dist o dist-<versión>.');
 const output = resolve(project, outputName);
 
-if (!process.env.PUBLIC_SITE_URL && process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-  process.env.PUBLIC_SITE_URL = 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const configured = publicOrigin();
+const pages = new Map([['404.html', render('404')]]);
+for (const [path, [page, item]] of routes) {
+  if (!/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/.test(path)) throw Error('Ruta inválida en el catálogo.');
+  pages.set(path === '/' ? 'index.html' : path.slice(1) + '/index.html', render(page, item, path));
 }
-const configured = process.env.PUBLIC_SITE_URL;
-if (configured) {
-  const domain = new URL(configured);
-  const reserved = /(?:^|\.)(?:localhost|example|test|invalid|example\.com|example\.org|example\.net)$/i;
-  if (domain.protocol !== 'https:' || domain.username || domain.password || reserved.test(domain.hostname) || !domain.hostname.includes('.')) {
-    throw Error('PUBLIC_SITE_URL debe apuntar al dominio HTTPS definitivo. Para una prueba local, dejala vacía.');
-  }
-}
-
-const pages = new Map([
-  ['index.html', render('home')],
-  ['catalogo/index.html', render('catalog')],
-  ['taller/index.html', render('workshop')],
-  ['404.html', render('product')],
-]);
-for (const item of collections) {
-  if (!/^[a-z0-9-]+$/.test(item.slug)) throw Error('Slug inválido en el catálogo.');
-  pages.set('colecciones/' + item.slug + '/index.html', render('product', item));
+for (const path of ['/robots.txt', '/sitemap.xml']) {
+  const resource = discovery(path);
+  if (resource) pages.set(path.slice(1), resource[1]);
 }
 
 const assets = new Set(['styles.css', 'site.js', 'fonts/Michroma-Regular.ttf']);

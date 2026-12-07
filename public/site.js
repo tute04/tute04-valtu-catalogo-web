@@ -35,8 +35,11 @@ const openProduct = document.querySelector('[data-product]');
 if(openProduct){
  const rawSource=new URLSearchParams(location.search).get('utm_source');
  const source=['instagram','tiktok','facebook','whatsapp'].includes(rawSource)?rawSource:'direct';
- const track=event=>(window.dataLayer??=[]).push({event,product:openProduct.dataset.product,source});
+ const track=(event, product = openProduct.dataset.product)=>(window.dataLayer??=[]).push({event,product,source});
  track('valtu_view_product');
  document.querySelector('#open-whatsapp')?.addEventListener('click',()=>track('valtu_click_whatsapp'));
  document.querySelector('#open-dm')?.addEventListener('click',()=>track('valtu_click_instagram'));
+ document.querySelectorAll('[data-wa-product]').forEach(link => {
+   link.addEventListener('click', () => track('valtu_click_whatsapp', link.dataset.waProduct));
+ });
 }

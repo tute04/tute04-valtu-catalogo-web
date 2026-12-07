@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { render } from './views.mjs';
-import { collections } from './catalogo.mjs';
+import { discovery, routes } from './routes.mjs';
 
 const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', ttf: 'font/ttf' };
 const port = Number(process.env.PORT || 4173);
@@ -19,15 +19,23 @@ createServer(async (req, res) => {
       res.end(file);
       return;
     }
-    const collection = collections.find(item => path === '/colecciones/' + item.slug || path === '/colecciones/' + item.slug + '/');
-    const catalog = path === '/catalogo' || path === '/catalogo/';
-    const workshop = path === '/taller' || path === '/taller/';
-    const found = path === '/' || catalog || workshop || Boolean(collection);
-    const page = path === '/' ? 'home' : catalog ? 'catalog' : workshop ? 'workshop' : 'product';
-    const outputPath = path === '/' ? '/index.html' : path.replace(/\/$/, '') + '/index.html';
+    if (path === '/robots.txt' || path === '/sitemap.xml') {
+      const mime = path.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8';
+      const entry = staticRoot ? [mime, await readFile(new URL(staticRoot + path, import.meta.url))] : discovery(path);
+      if (entry) {
+        res.writeHead(200, { 'Content-Type': entry[0] });
+        res.end(entry[1]);
+        return;
+      }
+    }
+    const canonicalPath = path.replace(/\/$/, '') || '/';
+    const route = routes.get(canonicalPath);
+    const [page, item] = route ?? ['404'];
+    const found = Boolean(route);
+    const outputPath = canonicalPath === '/' ? '/index.html' : canonicalPath + '/index.html';
     const html = staticRoot
       ? await readFile(new URL(staticRoot + (found ? outputPath : '/404.html'), import.meta.url))
-      : render(page, collection);
+      : render(page, item, canonicalPath);
     res.writeHead(found ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } catch (error) {

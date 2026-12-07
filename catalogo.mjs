@@ -24,10 +24,12 @@ export const collections = [{
   campaign: { open: open.src, closed: closed.src },
   cover: open,
   shareImage: closed,
+  editorial: { src: '/fotos/valtu-navidad-editorial.webp', alt: 'Gorrito, arbolito y esfera de la colección Valtu Navidad' },
   gallery: [closed],
   pieces: [
     {
       name: 'Gorrito',
+      slug: 'gorrito',
       orderName: 'el gorrito',
       priceARS: 16900,
       action: 'Levantá la tapa',
@@ -38,6 +40,7 @@ export const collections = [{
     },
     {
       name: 'Arbolito',
+      slug: 'arbolito',
       orderName: 'el arbolito',
       priceARS: 12900,
       action: 'Giralo desde la base',
@@ -48,6 +51,7 @@ export const collections = [{
     },
     {
       name: 'Esfera',
+      slug: 'esfera',
       orderName: 'la esfera',
       priceARS: 9800,
       action: 'Desenroscala y colgala',
