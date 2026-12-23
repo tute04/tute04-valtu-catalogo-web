@@ -3,11 +3,13 @@ import { collections } from './catalogo.mjs';
 export const collectionPath = item => '/colecciones/' + item.slug;
 export const piecePath = (collection, piece) => '/productos/' + collection.slug + '/' + piece.slug;
 export const products = collections.flatMap(collection => collection.pieces.map(piece => ({ collection, piece })));
+export const chopPath = '/productos/futbol/chop-pirata';
 export const routes = new Map([
   ['/', ['home']],
   ['/catalogo', ['catalog']],
   ['/taller', ['workshop']],
   ['/contacto', ['contact']],
+  [chopPath, ['chop']],
   ...collections.map(item => [collectionPath(item), ['product', item]]),
   ...products.map(item => [piecePath(item.collection, item.piece), ['piece', item]]),
 ]);

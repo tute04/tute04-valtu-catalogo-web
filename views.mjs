@@ -1,5 +1,5 @@
 import { collections, workshop } from './catalogo.mjs';
-import { collectionPath as url, piecePath, products, publicOrigin } from './routes.mjs';
+import { collectionPath as url, piecePath, products, publicOrigin, chopPath } from './routes.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const photo = (item, options = '') => `<img src="${escape(item.src)}" alt="${escape(item.alt)}" ${options}>`;
@@ -113,10 +113,33 @@ function workshopSection(){
  <section class="shell taller-steps"><p class="eyebrow accent">El proceso</p><h2>De la idea a la pieza</h2><ol><li><strong>01 / Diseño</strong><p>Definimos qué tiene que hacer la pieza antes de modelarla.</p></li><li><strong>02 / Prueba</strong><p>Imprimimos y ajustamos la forma hasta que funcione en la mano.</p></li><li><strong>03 / Impresión</strong><p>Fabricamos capa por capa y revisamos el encastre y la terminación.</p></li></ol></section>`;
 }
 
+const chopViews = [
+ ['frente', 'Frente', 'Chop Pirata celeste con manija angular y escudo de Belgrano'],
+ ['escudo', 'Escudo', 'Detalle del escudo circular sobre la camiseta'],
+ ['tribunas', 'Tribunas', 'Detalle de las gradas y la banda Gigante de Alberdi'],
+].map(([id, label, alt]) => ({id, label, alt, src: '/fotos/chop-pirata-' + id + '.jpg'}));
+const chopDescription = 'Chop de 500 ml con exterior impreso en 3D, inspirado en la camiseta, el escudo de Belgrano y las tribunas del Gigante de Alberdi.';
+
+function chopPage(){
+ const message = 'Hola, quería consultar por el Chop Pirata de 500 ml. ¿Me cuentan disponibilidad y precio?';
+ return `<section class="shell focused-product" data-product="futbol/chop-pirata">
+ <nav class="crumb" aria-label="Ruta de navegación"><a href="/catalogo">Catálogo</a><span>Fútbol · Chops</span></nav>
+ <section class="focused-deck" aria-labelledby="chop-title">
+ <div class="focused-title"><p class="eyebrow accent">Fútbol · Chops</p><h1 id="chop-title">Chop Pirata</h1></div>
+ <figure class="focused-gallery state-view chop-gallery" data-view="frente" aria-label="Vistas del Chop Pirata">
+ <div class="state-images">${chopViews.map((view,index)=>photo(view,`data-state-image="${view.id}" ${index ? 'aria-hidden="true"' : 'fetchpriority="high"'}`)).join('')}</div>
+ <figcaption><span>Renders de referencia</span><div class="state-buttons" role="group" aria-label="Vistas del render" hidden>
+ ${chopViews.map((view,index)=>`<button type="button" data-state="${view.id}" aria-pressed="${index===0}">${photo({...view,alt:''}, 'width="42" height="34"')}<span>${view.label}</span></button>`).join('')}
+ </div></figcaption></figure>
+ <div class="focused-buy"><p class="product-description">${escape(chopDescription)}</p>
+ <a class="button" id="open-whatsapp" target="_blank" rel="noopener" href="${escape(whatsappUrl(message))}">Consultar precio y disponibilidad ${arrow}</a></div></section></section>`;
+}
+
 function catalogPage(){
  return `<section class="shell route-catalog"><div class="route-title"><h1>Catálogo</h1></div>
  <ul class="route-index">${collections.map((item,index)=>`<li><a class="collection-link" href="${url(item)}"><figure>${photo({ ...(item.editorial ?? item.cover), alt: '' }, index===0 ? 'fetchpriority="high"' : 'loading="lazy"')}<figcaption>Render de referencia</figcaption></figure><div><p class="eyebrow accent">Set de ${item.pieces.length} piezas</p><h2>${escape(item.name)}</h2>${Number.isFinite(item.priceARS) ? `<p class="index-set-price">${escape(priceLabel(item.priceARS))}</p>` : ''}<span class="route-link">Ver el set ${arrow}</span></div></a></li>`).join('')}</ul></section>
- ${productIndex('Piezas individuales', products, 'individuales')}`;
+ ${productIndex('Piezas individuales', products, 'individuales')}
+ <section class="shell retail-index" aria-labelledby="chops"><h2 id="chops">Fútbol · Chops</h2><ul><li><a href="${chopPath}"><figure>${photo({...chopViews[0],alt:''},'loading="lazy"')}<figcaption>Render de referencia</figcaption></figure><div><h3>Chop Pirata</h3><span class="tile-price">500 ml · Consultar precio</span><span class="tile-arrow">${arrow}</span></div></a></li></ul></section>`;
 }
 
 function productPage(item){
@@ -202,15 +225,15 @@ function metadata(path, image, title, description) {
 }
 
 export function render(page, item, path) {
-  const names = { catalog: 'Catálogo', workshop: 'El taller', contact: 'Contacto', '404': 'Página no encontrada' };
+  const names = { chop: 'Chop Pirata', catalog: 'Catálogo', workshop: 'El taller', contact: 'Contacto', '404': 'Página no encontrada' };
   const descriptions = { catalog: 'Colecciones y piezas de Valtu 3D para explorar y consultar.', workshop: 'Conocé cómo diseñamos, probamos e imprimimos en Córdoba.', contact: 'Contactá a Valtu 3D para consultas y proyectos de impresión 3D.' };
   const label = item?.piece ? item.piece.name + ' · ' + item.collection.name : item?.name ?? names[page];
   const title = label ? label + ' | Valtu 3D' : 'Valtu 3D · Diseño e impresión 3D en Córdoba';
-  const description = item?.piece?.description ?? item?.intro ?? descriptions[page] ?? 'Valtu 3D, taller de diseño e impresión 3D en Córdoba, Argentina.';
-  const image = item?.piece?.closed ?? item?.piece?.photo ?? item?.shareImage ?? { src: workshopRender, alt: 'Visualización del proceso de impresión 3D de Valtu' };
+  const description = page === 'chop' ? chopDescription : item?.piece?.description ?? item?.intro ?? descriptions[page] ?? 'Valtu 3D, taller de diseño e impresión 3D en Córdoba, Argentina.';
+  const image = page === 'chop' ? chopViews[0] : item?.piece?.closed ?? item?.piece?.photo ?? item?.shareImage ?? { src: workshopRender, alt: 'Visualización del proceso de impresión 3D de Valtu' };
   return `<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="${escape(description)}"><title>${escape(title)}</title>${metadata(page === '404' ? null : path, image, title, description)}${page === '404' || process.env.VERCEL_ENV === 'preview' ? '<meta name="robots" content="noindex">': ''}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2091%2095%22%20%3E%3Cpath%20fill%3D%22%23ff681d%22%20d%3D%22M5%2014%2015%208l30%2016L86%205v14L45%2040z%22%2F%3E%3Cpath%20fill%3D%22%23f3f0eb%22%20d%3D%22M5%2022l37%2021v47l-14-8V51L5%2038z%22%2F%3E%3Cpath%20fill%3D%22%23e24f21%22%20d%3D%22M48%2045l15-9v34l-15%2012z%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="/styles.css"><script defer src="/site.js"></script></head>
-  <body class="valtu-route ${page === 'catalog' ? 'home catalog' : page === 'home' ? 'landing' : 'inner'}${page === 'product' || page === 'piece' ? ' product-route' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a>${header(page)}
-  <main id="contenido" tabindex="-1">${page === 'home' ? homePage() : page === 'catalog' ? catalogPage() : page === 'workshop' ? workshopSection() : page === 'contact' ? contactSection('h1') : page === 'piece' ? individualPage(item) : item ? productPage(item) : '<section class="section shell"><h1>Página no encontrada</h1><a href="/catalogo">Volver al catálogo</a></section>'}</main>
+  <body class="valtu-route ${page === 'catalog' ? 'home catalog' : page === 'home' ? 'landing' : 'inner'}${page === 'product' || page === 'piece' || page === 'chop' ? ' product-route' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a>${header(page)}
+  <main id="contenido" tabindex="-1">${page === 'home' ? homePage() : page === 'catalog' ? catalogPage() : page === 'workshop' ? workshopSection() : page === 'contact' ? contactSection('h1') : page === 'chop' ? chopPage() : page === 'piece' ? individualPage(item) : item ? productPage(item) : '<section class="section shell"><h1>Página no encontrada</h1><a href="/catalogo">Volver al catálogo</a></section>'}</main>
   <footer><div class="shell footer-inner"><a class="brand" href="/" aria-label="Valtu 3D, inicio">${brand}</a><span>Diseño e impresión 3D · Córdoba, Argentina</span><nav aria-label="Navegación al pie"><a href="/catalogo">Catálogo</a><a href="/taller">El taller</a><a href="/contacto">Contacto</a><a href="${workshop.instagram}">Instagram ${arrow}</a></nav></div></footer></body></html>`;
 }

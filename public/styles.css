@@ -744,3 +744,10 @@ a.button .link-arrow{margin-left:auto}
  .product-route .piece-usage figcaption,.product-route .piece-usage p{color:var(--mobile-copy)}
  .product-route #contenido a:focus-visible,.product-route #contenido .order-alternatives button:focus-visible,.catalog #contenido a:focus-visible{outline-color:var(--mobile-orange)}
 }
+.chop-gallery .state-images{aspect-ratio:1.2;background:#1a1714}
+.chop-gallery .state-images img{object-fit:contain}
+.chop-gallery[data-view=frente] [data-state-image=frente],
+.chop-gallery[data-view=escudo] [data-state-image=escudo],
+.chop-gallery[data-view=tribunas] [data-state-image=tribunas]{opacity:1}
+.chop-gallery figcaption,.chop-gallery .state-buttons{flex-wrap:wrap}
+@media(max-width:720px){.product-route .focused-deck:has(.chop-gallery){grid-template-areas:"title" "photo" "buy"}}
